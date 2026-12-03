@@ -1,0 +1,9 @@
+---
+# Playbook chính: cài K3s -> đợi cluster Ready -> cài Rancher lên cluster
+# Chạy: xem README.md, mục "Cách chạy"
+- name: Dựng lab K3s + Rancher
+  hosts: all
+  become: true
+  roles:
+    - k3s
+    - rancher

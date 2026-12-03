@@ -1,0 +1,21 @@
+---
+# HelmChart CRD: K3s tự động tải và cài chart Rancher bằng controller nội bộ
+# Docs: https://docs.k3s.io/helm
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: rancher
+  namespace: kube-system
+spec:
+  repo: https://releases.rancher.com/server-charts/stable
+  chart: rancher
+  targetNamespace: cattle-system
+  # Đặt sẵn mật khẩu bootstrap để khỏi truy ngược random password
+  bootstrapPassword: "{{ rancher_bootstrap_password }}"
+  values:
+    hostname: "{{ rancher_hostname }}"
+    replicas: {{ rancher_replicas }}
+    # self-signed cert do chính Rancher phát hành — browser sẽ cảnh báo, Accept là vào được
+    ingress:
+      tls:
+        source: rancher

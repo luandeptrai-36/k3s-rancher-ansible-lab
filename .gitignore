@@ -1,0 +1,8 @@
+# Secrets sinh ra trong quá trình chạy — KHÔNG bao giờ commit
+kube/
+*.kubeconfig
+*.pem
+*.token
+# Artifacts Ansible
+*.retry
+/tmp/

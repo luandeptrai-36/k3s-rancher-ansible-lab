@@ -1,0 +1,4 @@
+---
+rancher_bootstrap_password: lab-bootstrap-123
+rancher_hostname: localhost
+rancher_replicas: 1

@@ -1,0 +1,25 @@
+---
+# Role rancher: cài Rancher lên CHÍNH cluster K3s qua HelmChart CRD
+# (K3s có sẵn helm-crd controller -> không cần cài helm CLI — một thư viện đáng học)
+# Tham chiếu chính thức: https:// rancher docs "Helm Chart on Kubernetes"
+- name: Áp dụng namespace
+  ansible.builtin.shell: "k3s kubectl create namespace cattle-system --dry-run=client -o yaml | k3s kubectl apply -f -"
+  register: ns_result
+  changed_when: "'created' in ns_result.stdout"
+
+- name: Xuất manifest HelmChart Rancher
+  ansible.builtin.template:
+    src: rancher-helmchart.yml.j2
+    dest: /tmp/rancher-helmchart.yml
+    mode: "0644"
+
+- name: Triển khai Rancher
+  ansible.builtin.command:
+    cmd: k3s kubectl apply -f /tmp/rancher-helmchart.yml
+  register: apply_result
+  changed_when: "'configured' in apply_result.stdout or 'created' in apply_result.stdout"
+
+- name: Chờ deployment rancher Available (lần đầu kéo images, mất vài phút)
+  ansible.builtin.command:
+    cmd: k3s kubectl -n cattle-system wait --for=condition=Available deployment/rancher --timeout=1800s
+  changed_when: false
