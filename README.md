@@ -95,6 +95,7 @@ Bài học vận hành rút ra trên chính hệ production của mình: **deplo
 - **WSL hết RAM?** Rancher gồm 3 pod nếu líder đủ; bản single-node tốn ~2-3GB RAM ổn định sau khi upload caches.
 - **Browser cảnh báo certificate** — Rancher tự sinh self-signed CA cho `localhost`; chọn "Accept" là vào được.
 - **Chưa cài traefik 80/443 bị ai chiếm?** Trong: chuyển `values.ingress.tls.source: secret`, đổi hostname, hoặc chạy service `type: NodePort` port 30000+.
+- **Chạy repo từ /mnt (ổ Windows mount trong WSL)?** Ansible bỏ qua `ansible.cfg` vì thư mục world-writable — thêm `-i inventory/hosts.yml` vào lệnh chạy.
 - **Tắt/mở lại máy:** service `k3s` systemd tự bật theo WSL; không cần chạy lại playbook.
 
 *Tên repo gợi ý khi push: `k3s-rancher-ansible-lab`*
