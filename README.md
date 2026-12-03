@@ -81,6 +81,7 @@ Bài học vận hành rút ra trên chính hệ production của mình: **deplo
 | 1 | `strict decoding error: unknown field "spec.bootstrapPassword"` | Đặt nhầm `bootstrapPassword` ở `spec` của HelmChart CRD — nó là **chart value** của Rancher | Chuyển vào `spec.values.bootstrapPassword` |
 | 2 | `no matches for kind "Issuer" in version "cert-manager.io/v1"` | Rancher chart phụ thuộc CRD của **cert-manager**, phải cài cert-manager trước | Thêm HelmChart cert-manager, `wait` Available rồi mới cài Rancher |
 | 3 | `Error from server (NotFound): deployments.apps "rancher" not found` khi `kubectl wait` | `kubectl wait deployment` fail ngay nếu object chưa tồn tại — job helm-install cần vài chục giây tải chart | Thêm vòng lặp `until` poll `get deployment` trước khi `wait` |
+| 4 | Pods cert-manager chạy tốt nhưng `no matches for kind "Issuer"` vẫn còn | Controller **HelmChart của K3s không cài thư mục `crds/` của chart** (khác `helm install` thật) | Tải + `kubectl apply` file `cert-manager.crds.yaml` của đúng version đang chạy |
 
 
 ## Mở rộng (kế hoạch)

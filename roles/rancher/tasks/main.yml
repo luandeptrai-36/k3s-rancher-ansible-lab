@@ -40,6 +40,17 @@
     cmd: k3s kubectl -n cert-manager wait --for=condition=Available deployment/cert-manager --timeout=900s
   changed_when: false
 
+- name: Lấy version cert-manager đang chạy
+  ansible.builtin.command:
+    cmd: k3s kubectl -n cert-manager get deploy cert-manager -o jsonpath={.spec.template.spec.containers[0].image}
+  register: cm_image
+  changed_when: false
+
+- name: Áp CRD cert-manager trực tiếp (controller HelmChart của K3s KHÔNG cài thư mục crds/ của chart)
+  ansible.builtin.shell: >-
+    curl -sfL https://github.com/cert-manager/cert-manager/releases/download/{{ cm_image.stdout.split(':')[-1] }}/cert-manager.crds.yaml
+    | k3s kubectl apply -f -
+
 - name: Xóa job helm-install-rancher fail cũ (nếu có) để controller chạy lại
   ansible.builtin.command:
     cmd: k3s kubectl -n kube-system delete job helm-install-rancher --ignore-not-found
