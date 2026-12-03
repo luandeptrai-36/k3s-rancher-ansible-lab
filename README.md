@@ -34,8 +34,8 @@ Ansible (cũng chạy trong WSL) provision toàn bộ bằng 1 lệnh
 Yêu cầu duy nhất: **WSL2 có systemd** (Windows 11 hoặc Windows 10 22H2, `/etc/wsl.conf` có `[boot] systemd=true`).
 
 ```bash
-# 1) Vào thư mục repo
-cd ~/k3s-rancher-lab
+# 1) Vào thư mục repo (ví dụ sau khi clone về F:\ hoặc ~)
+cd k3s-rancher-lab
 
 # 2) Chạy toàn bộ (~5-10 phút lần đầu, kéo images)
 ansible-playbook site.yml --ask-become-pass
