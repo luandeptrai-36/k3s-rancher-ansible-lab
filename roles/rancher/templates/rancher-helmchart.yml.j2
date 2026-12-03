@@ -10,9 +10,9 @@ spec:
   repo: https://releases.rancher.com/server-charts/stable
   chart: rancher
   targetNamespace: cattle-system
-  # Đặt sẵn mật khẩu bootstrap để khỏi truy ngược random password
-  bootstrapPassword: "{{ rancher_bootstrap_password }}"
   values:
+    # Đặt sẵn mật khẩu bootstrap để khỏi truy ngược random password
+    bootstrapPassword: "{{ rancher_bootstrap_password }}"
     hostname: "{{ rancher_hostname }}"
     replicas: {{ rancher_replicas }}
     # self-signed cert do chính Rancher phát hành — browser sẽ cảnh báo, Accept là vào được

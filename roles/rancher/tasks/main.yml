@@ -1,11 +1,49 @@
 ---
-# Role rancher: cài Rancher lên CHÍNH cluster K3s qua HelmChart CRD
-# (K3s có sẵn helm-crd controller -> không cần cài helm CLI — một thư viện đáng học)
-# Tham chiếu chính thức: https:// rancher docs "Helm Chart on Kubernetes"
-- name: Áp dụng namespace
+# Role rancher: cài cert-manager (bắt buộc) rồi đến Rancher, đều qua HelmChart CRD
+# (K3s có sẵn helm-crd controller -> không cần cài helm CLI)
+# Bài học thật: Rancher chart phụ thuộc CRD Issuer của cert-manager,
+# install thiếu sẽ báo "no matches for kind Issuer in version cert-manager.io/v1".
+
+- name: Áp dụng namespace cattle-system
   ansible.builtin.shell: "k3s kubectl create namespace cattle-system --dry-run=client -o yaml | k3s kubectl apply -f -"
-  register: ns_result
-  changed_when: "'created' in ns_result.stdout"
+  register: ns_cattle
+  changed_when: "'created' in ns_cattle.stdout"
+
+- name: Áp dụng namespace cert-manager
+  ansible.builtin.shell: "k3s kubectl create namespace cert-manager --dry-run=client -o yaml | k3s kubectl apply -f -"
+  register: ns_cert
+  changed_when: "'created' in ns_cert.stdout"
+
+- name: Xuất manifest HelmChart cert-manager
+  ansible.builtin.template:
+    src: cert-manager-helmchart.yml.j2
+    dest: /tmp/cert-manager-helmchart.yml
+    mode: "0644"
+
+- name: Cài cert-manager
+  ansible.builtin.command:
+    cmd: k3s kubectl apply -f /tmp/cert-manager-helmchart.yml
+  register: cm_apply
+  changed_when: "'configured' in cm_apply.stdout or 'created' in cm_apply.stdout"
+
+- name: Chờ deployment cert-manager được tạo ra (controller tải chart mất vài chục giây)
+  ansible.builtin.command:
+    cmd: k3s kubectl -n cert-manager get deployment cert-manager
+  register: cm_check
+  until: cm_check.rc == 0
+  retries: 60
+  delay: 10
+  changed_when: false
+
+- name: Chờ cert-manager Available (lần đầu kéo images)
+  ansible.builtin.command:
+    cmd: k3s kubectl -n cert-manager wait --for=condition=Available deployment/cert-manager --timeout=900s
+  changed_when: false
+
+- name: Xóa job helm-install-rancher fail cũ (nếu có) để controller chạy lại
+  ansible.builtin.command:
+    cmd: k3s kubectl -n kube-system delete job helm-install-rancher --ignore-not-found
+  changed_when: false
 
 - name: Xuất manifest HelmChart Rancher
   ansible.builtin.template:
@@ -18,6 +56,15 @@
     cmd: k3s kubectl apply -f /tmp/rancher-helmchart.yml
   register: apply_result
   changed_when: "'configured' in apply_result.stdout or 'created' in apply_result.stdout"
+
+- name: Chờ deployment rancher được tạo ra (controller cần vài chục giây tải chart)
+  ansible.builtin.command:
+    cmd: k3s kubectl -n cattle-system get deployment rancher
+  register: dep_check
+  until: dep_check.rc == 0
+  retries: 60
+  delay: 10
+  changed_when: false
 
 - name: Chờ deployment rancher Available (lần đầu kéo images, mất vài phút)
   ansible.builtin.command:

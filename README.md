@@ -67,12 +67,21 @@ Dọn dẹp sạch sẽ:
 |---|---|
 | `site.yml` + `roles/` | Ansible role pattern: 1 vai trò/repo section, idempotent (chạy lại không hỏng) |
 | `roles/k3s` | Cài K3s, service systemd, chờ node Ready bằng lệnh `kubectl wait` |
-| `roles/rancher` | Khai báo **HelmChart CRD** — K3s tự cài chart, không cần helm CLI |
+| `roles/rancher` | Khai báo **HelmChart CRD** — K3s tự cài chart, không cần helm CLI; quản lý **dependency giữa các chart** (cert-manager → Rancher) |
 | `roles/rancher/templates/*.j2` | Variable Ansible + Helm values chồng nhau |
 | `inventory/hosts.yml` | Inventory "connection local" — điểm khởi đầu để mở rộng thành 4 VM (xem docs/) |
 | `manifests/demo-nginx.yml` | Deployment + Service + NodePort — sao chép thế này cho app thật sau này |
 
 Bài học vận hành rút ra trên chính hệ production của mình: **deploy bằng tay (scp + php -l) mỗi lần thêm 1% rủi ro; declarative kubectl apply + Ansible giảm còn ~0%** vì cùng một file YAML cho 1 máy hay 100 máy.
+
+## Nhật ký troubleshooting (lỗi thật gặp khi dựng lab)
+
+| # | Triệu chứng | Nguyên nhân | Cách sửa |
+|---|---|---|---|
+| 1 | `strict decoding error: unknown field "spec.bootstrapPassword"` | Đặt nhầm `bootstrapPassword` ở `spec` của HelmChart CRD — nó là **chart value** của Rancher | Chuyển vào `spec.values.bootstrapPassword` |
+| 2 | `no matches for kind "Issuer" in version "cert-manager.io/v1"` | Rancher chart phụ thuộc CRD của **cert-manager**, phải cài cert-manager trước | Thêm HelmChart cert-manager, `wait` Available rồi mới cài Rancher |
+| 3 | `Error from server (NotFound): deployments.apps "rancher" not found` khi `kubectl wait` | `kubectl wait deployment` fail ngay nếu object chưa tồn tại — job helm-install cần vài chục giây tải chart | Thêm vòng lặp `until` poll `get deployment` trước khi `wait` |
+
 
 ## Mở rộng (kế hoạch)
 

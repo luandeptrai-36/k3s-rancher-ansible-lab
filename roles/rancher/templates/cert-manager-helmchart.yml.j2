@@ -1,0 +1,12 @@
+---
+# cert-manager: Rancher (tls.source=rancher) cần CRD Issuer để tự phát hành cert
+# Chart tự kèm CRDs trong thư mục crds/ -> không cần config thêm
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: cert-manager
+  namespace: kube-system
+spec:
+  repo: https://charts.jetstack.io
+  chart: cert-manager
+  targetNamespace: cert-manager
