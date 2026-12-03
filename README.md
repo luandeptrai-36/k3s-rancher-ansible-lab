@@ -44,6 +44,7 @@ ansible-playbook site.yml --ask-become-pass
 
 # 3) Vào Rancher UI
 #    https://localhost   → username: admin / bootstrap password: lab-bootstrap-123
+#    Browser Windows không vào được? Chạy portproxy.bat (chuột phải -> Run as administrator)
 ```
 
 Kiểm chứng nhanh cluster sống:
@@ -82,6 +83,7 @@ Bài học vận hành rút ra trên chính hệ production của mình: **deplo
 | 2 | `no matches for kind "Issuer" in version "cert-manager.io/v1"` | Rancher chart phụ thuộc CRD của **cert-manager**, phải cài cert-manager trước | Thêm HelmChart cert-manager, `wait` Available rồi mới cài Rancher |
 | 3 | `Error from server (NotFound): deployments.apps "rancher" not found` khi `kubectl wait` | `kubectl wait deployment` fail ngay nếu object chưa tồn tại — job helm-install cần vài chục giây tải chart | Thêm vòng lặp `until` poll `get deployment` trước khi `wait` |
 | 4 | Pods cert-manager chạy tốt nhưng `no matches for kind "Issuer"` vẫn còn | Controller **HelmChart của K3s không cài thư mục `crds/` của chart** (khác `helm install` thật) | Tải + `kubectl apply` file `cert-manager.crds.yaml` của đúng version đang chạy |
+| 5 | Browser Windows vào `https://localhost` không được (trong WSL vẫn 200) | **localhost forwarding Windows→WSL chết** — lỗi đã biết của WSL2 NAT mode, không có process nào LISTEN bên Windows | Chạy `portproxy.bat` **là admin** (netsh bridge 127.0.0.1:443/6443/30080 → IP WSL; chạy lại sau mỗi lần WSL restart vì IP đổi) |
 
 
 ## Mở rộng (kế hoạch)
